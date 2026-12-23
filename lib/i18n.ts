@@ -23,10 +23,13 @@ export const copy: Record<
       openComplaints: string
       bankAndFunds: string
       collectionProgress: string
+      collectionStatus: string
       fundBalances: string
       recentVouchers: string
       upcomingGovernance: string
       viewAll: string
+      billed: string
+      collectedSeries: string
     }
     members: {
       title: string
@@ -89,11 +92,14 @@ export const copy: Record<
       collected: "Collected",
       openComplaints: "Open Complaints",
       bankAndFunds: "Fund Balance",
-      collectionProgress: "Collection Progress",
+      collectionProgress: "Billed vs Collected",
+      collectionStatus: "Bill Status",
       fundBalances: "Fund Balances",
       recentVouchers: "Recent Vouchers",
       upcomingGovernance: "Upcoming Due Dates",
       viewAll: "View all",
+      billed: "Billed",
+      collectedSeries: "Collected",
     },
     members: {
       title: "Units & Members",
@@ -155,11 +161,14 @@ export const copy: Record<
       collected: "जमा रक्कम",
       openComplaints: "प्रलंबित तक्रारी",
       bankAndFunds: "निधी शिल्लक",
-      collectionProgress: "वसुली प्रगती",
+      collectionProgress: "देयक विरुद्ध वसुली",
+      collectionStatus: "बिल स्थिती",
       fundBalances: "निधी तपशील",
       recentVouchers: "अलीकडील व्हाउचर",
       upcomingGovernance: "आगामी मुदती",
       viewAll: "सर्व पहा",
+      billed: "देयक",
+      collectedSeries: "जमा",
     },
     members: {
       title: "सदनिका व सभासद",

@@ -199,10 +199,17 @@ export interface ComplianceReminder {
   ownerRole: string
 }
 
+export interface MonthlyCollectionPoint {
+  month: string
+  billed: number
+  collected: number
+}
+
 export interface SocietyDemoDataset {
   society: Society
   units: UnitRecord[]
   bills: MaintenanceBill[]
+  collectionHistory: MonthlyCollectionPoint[]
   vouchers: Voucher[]
   funds: FundBalance[]
   meetings: MeetingRecord[]

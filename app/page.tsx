@@ -4,6 +4,11 @@ import Link from "next/link"
 import { ArrowRightIcon, ReceiptIndianRupeeIcon } from "lucide-react"
 
 import { AppShell } from "@/components/app-shell"
+import {
+  BillStatusChart,
+  CollectionTrendChart,
+  FundBalancesChart,
+} from "@/components/dashboard-charts"
 import { useDemo } from "@/components/demo-provider"
 import { StatusBadge } from "@/components/status-badge"
 import { copy } from "@/lib/i18n"
@@ -16,7 +21,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Progress } from "@/components/ui/progress"
 import {
   Table,
   TableBody,
@@ -29,7 +33,15 @@ import {
 export default function DashboardPage() {
   const { activeData, locale } = useDemo()
   const t = copy[locale]
-  const { society, bills, vouchers, funds, complaints, compliance } = activeData
+  const {
+    society,
+    bills,
+    collectionHistory,
+    vouchers,
+    funds,
+    complaints,
+    compliance,
+  } = activeData
 
   const totalBilled = bills.reduce((sum, b) => sum + b.totalAmount, 0)
   const totalCollected = bills.reduce((sum, b) => sum + b.paidAmount, 0)
@@ -56,7 +68,7 @@ export default function DashboardPage() {
     {
       label: t.dashboard.bankAndFunds,
       value: formatINR(totalFunds),
-      hint: `${society.bankName}`,
+      hint: society.bankName,
     },
     {
       label: t.dashboard.openComplaints,
@@ -67,7 +79,7 @@ export default function DashboardPage() {
 
   return (
     <AppShell>
-      {/* Page header — single horizontal row, 1 primary action */}
+      {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 space-y-0.5">
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
@@ -86,18 +98,14 @@ export default function DashboardPage() {
               {pendingVouchers} pending approval
             </Link>
           )}
-          <Button
-            size="sm"
-            nativeButton={false}
-            render={<Link href="/billing" />}
-          >
+          <Button size="sm" nativeButton={false} render={<Link href="/billing" />}>
             <ReceiptIndianRupeeIcon className="size-4" aria-hidden="true" />
             <span>{t.billing.recordPayment}</span>
           </Button>
         </div>
       </div>
 
-      {/* Unified KPI strip — 1 surface, hairline dividers, zero nested boxes */}
+      {/* Unified KPI strip */}
       <Card className="py-0">
         <div className="grid divide-y divide-border sm:grid-cols-2 sm:divide-x sm:divide-y-0 xl:grid-cols-4">
           {kpis.map((kpi) => (
@@ -114,148 +122,63 @@ export default function DashboardPage() {
         </div>
       </Card>
 
-      {/* Primary analytical row */}
+      {/* Row 2: Monthly Billed vs Collected + Bill Status Donut */}
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="gap-1">
             <CardTitle className="text-base font-semibold">
               {t.dashboard.collectionProgress}
             </CardTitle>
-            <CardDescription>Dec 2026 · {society.totalUnits} units</CardDescription>
+            <CardDescription>Jul – Dec 2026 · {society.totalUnits} units</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-2.5">
-              <div className="flex items-baseline justify-between gap-2 text-sm">
-                <span className="font-medium text-foreground">
-                  Dec 2026 Maintenance Cycle
-                </span>
-                <span className="money text-base font-bold text-primary">
-                  {collectionPct}%
-                </span>
-              </div>
-              <Progress value={collectionPct} className="w-full" />
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                <span className="money">Collected {formatINR(totalCollected)}</span>
-                <span className="money">Pending {formatINR(totalDues)}</span>
-              </div>
-            </div>
-
-            <div className="grid gap-6 border-t border-border pt-5 sm:grid-cols-3">
-              {(["paid", "due_soon", "overdue"] as const).map((status) => {
-                const count = bills.filter((b) => b.status === status).length
-                const amount = bills
-                  .filter((b) => b.status === status)
-                  .reduce(
-                    (s, b) =>
-                      s + (status === "paid" ? b.paidAmount : b.totalAmount - b.paidAmount),
-                    0
-                  )
-                return (
-                  <div key={status} className="flex flex-col items-start gap-2">
-                    <StatusBadge status={status} />
-                    <div className="money text-xl font-bold tracking-tight text-foreground">
-                      {formatINR(amount)}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      {count} bill{count === 1 ? "" : "s"}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
+          <CardContent>
+            <CollectionTrendChart
+              history={collectionHistory}
+              currentBilled={totalBilled}
+              currentCollected={totalCollected}
+              billedLabel={t.dashboard.billed}
+              collectedLabel={t.dashboard.collectedSeries}
+            />
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="gap-1">
             <CardTitle className="text-base font-semibold">
-              {t.dashboard.fundBalances}
+              {t.dashboard.collectionStatus}
             </CardTitle>
-            <CardDescription>{society.financialYear}</CardDescription>
+            <CardDescription>
+              Dec 2026 · {bills.length} bill{bills.length === 1 ? "" : "s"}
+            </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            {funds.map((fund) => {
-              const pct = totalFunds > 0 ? Math.round((fund.balance / totalFunds) * 100) : 0
-              return (
-                <div key={fund.code} className="space-y-1.5">
-                  <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className="truncate font-medium text-foreground">
-                      {fund.name}
-                    </span>
-                    <span className="money shrink-0 font-semibold text-foreground">
-                      {formatINR(fund.balance)}
-                    </span>
-                  </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full rounded-full bg-primary transition-all"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                </div>
-              )
-            })}
+          <CardContent>
+            <BillStatusChart
+              bills={bills}
+              collectionPct={collectionPct}
+              labels={{
+                paid: t.status.paid,
+                due_soon: t.status.due_soon,
+                overdue: t.status.overdue,
+                collectedWord: t.dashboard.collectedSeries.toLowerCase(),
+              }}
+            />
           </CardContent>
         </Card>
       </div>
 
-      {/* Ledger & compliance row */}
+      {/* Row 3: Fund Balances Horizontal Bar + Upcoming Due Dates */}
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardHeader className="flex flex-row items-center justify-between gap-3">
+          <CardHeader className="gap-1">
             <CardTitle className="text-base font-semibold">
-              {t.dashboard.recentVouchers}
+              {t.dashboard.fundBalances}
             </CardTitle>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="shrink-0 text-primary"
-              nativeButton={false}
-              render={<Link href="/accounts" />}
-            >
-              <span>{t.dashboard.viewAll}</span>
-              <ArrowRightIcon className="size-3.5" aria-hidden="true" />
-            </Button>
+            <CardDescription>
+              {society.financialYear} · Total {formatINR(totalFunds)}
+            </CardDescription>
           </CardHeader>
-          <CardContent className="px-0 pb-1">
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="pl-5">Voucher</TableHead>
-                    <TableHead>Narration</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="pr-5 text-right">Amount</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {vouchers.slice(0, 4).map((v) => {
-                    const total = v.lines.reduce((s, l) => s + l.debit, 0)
-                    return (
-                      <TableRow key={v.voucherId}>
-                        <TableCell className="whitespace-nowrap pl-5">
-                          <div className="font-mono text-xs font-medium text-foreground">
-                            {v.voucherNo}
-                          </div>
-                          <div className="text-xs text-muted-foreground">
-                            {v.voucherType} · {formatDate(v.voucherDate)}
-                          </div>
-                        </TableCell>
-                        <TableCell className="min-w-52 text-sm text-foreground">
-                          {v.narration}
-                        </TableCell>
-                        <TableCell>
-                          <StatusBadge status={v.status} />
-                        </TableCell>
-                        <TableCell className="money whitespace-nowrap pr-5 text-right font-semibold">
-                          {formatINR(total)}
-                        </TableCell>
-                      </TableRow>
-                    )
-                  })}
-                </TableBody>
-              </Table>
-            </div>
+          <CardContent>
+            <FundBalancesChart funds={funds} />
           </CardContent>
         </Card>
 
@@ -269,7 +192,7 @@ export default function DashboardPage() {
             {compliance.map((item) => (
               <div key={item.id} className="space-y-1.5 py-3.5 first:pt-0 last:pb-0">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-sm font-medium leading-snug text-foreground">
+                  <span className="text-sm leading-snug font-medium text-foreground">
                     {item.title}
                   </span>
                   <StatusBadge status={item.status} />
@@ -286,6 +209,65 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Row 4: Full-width Recent Vouchers */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between gap-3">
+          <CardTitle className="text-base font-semibold">
+            {t.dashboard.recentVouchers}
+          </CardTitle>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="shrink-0 text-primary"
+            nativeButton={false}
+            render={<Link href="/accounts" />}
+          >
+            <span>{t.dashboard.viewAll}</span>
+            <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+          </Button>
+        </CardHeader>
+        <CardContent className="px-0 pb-1">
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="pl-5">Voucher</TableHead>
+                  <TableHead>Narration</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="pr-5 text-right">Amount</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {vouchers.slice(0, 4).map((v) => {
+                  const total = v.lines.reduce((s, l) => s + l.debit, 0)
+                  return (
+                    <TableRow key={v.voucherId}>
+                      <TableCell className="pl-5 whitespace-nowrap">
+                        <div className="font-mono text-xs font-medium text-foreground">
+                          {v.voucherNo}
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          {v.voucherType} · {formatDate(v.voucherDate)}
+                        </div>
+                      </TableCell>
+                      <TableCell className="min-w-52 text-sm text-foreground">
+                        {v.narration}
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge status={v.status} />
+                      </TableCell>
+                      <TableCell className="money pr-5 text-right font-semibold whitespace-nowrap">
+                        {formatINR(total)}
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
     </AppShell>
   )
 }

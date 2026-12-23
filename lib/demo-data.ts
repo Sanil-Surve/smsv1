@@ -656,6 +656,13 @@ export const INITIAL_DEMO_DATA: Record<string, SocietyDemoDataset> = {
         ownerRole: "Secretary",
       },
     ],
+    collectionHistory: [
+      { month: "Jul", billed: 35800, collected: 34200 },
+      { month: "Aug", billed: 36100, collected: 33500 },
+      { month: "Sep", billed: 37400, collected: 35900 },
+      { month: "Oct", billed: 38200, collected: 34800 },
+      { month: "Nov", billed: 39600, collected: 32100 },
+    ],
   },
 
   "soc-konkan": {
@@ -969,6 +976,13 @@ export const INITIAL_DEMO_DATA: Record<string, SocietyDemoDataset> = {
         status: "on_track",
         ownerRole: "Secretary",
       },
+    ],
+    collectionHistory: [
+      { month: "Jul", billed: 11700, collected: 11700 },
+      { month: "Aug", billed: 11700, collected: 10800 },
+      { month: "Sep", billed: 12400, collected: 11900 },
+      { month: "Oct", billed: 13200, collected: 11400 },
+      { month: "Nov", billed: 14100, collected: 10200 },
     ],
   },
 }
