@@ -46,23 +46,22 @@ export default function DashboardPage() {
     {
       label: t.dashboard.totalDues,
       value: formatINR(totalDues),
-      hint: `${overdueCount} overdue bill${overdueCount === 1 ? "" : "s"} in register`,
+      hint: `${overdueCount} overdue`,
     },
     {
       label: t.dashboard.collected,
       value: formatINR(totalCollected),
-      hint: `${collectionPct}% of ${formatINR(totalBilled)} billed`,
+      hint: `${collectionPct}% of ${formatINR(totalBilled)}`,
     },
     {
       label: t.dashboard.bankAndFunds,
       value: formatINR(totalFunds),
-      hint: `${society.bankName} (${society.bankAccountMasked})`,
+      hint: `${society.bankName}`,
     },
     {
       label: t.dashboard.openComplaints,
       value: String(openComplaints.length),
-      hint:
-        breachedCount > 0 ? `${breachedCount} SLA breach alert` : "All within SLA target",
+      hint: breachedCount > 0 ? `${breachedCount} SLA breach` : "Within SLA",
     },
   ]
 
@@ -75,7 +74,7 @@ export default function DashboardPage() {
             {t.dashboard.title}
           </h1>
           <p className="truncate text-sm text-muted-foreground">
-            {society.name} · {society.city} · {society.byeLawRef}
+            {society.name} · {society.city}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-4">
@@ -122,9 +121,7 @@ export default function DashboardPage() {
             <CardTitle className="text-base font-semibold">
               {t.dashboard.collectionProgress}
             </CardTitle>
-            <CardDescription>
-              {society.totalUnits} units · {society.chargeConfigNote}
-            </CardDescription>
+            <CardDescription>Dec 2026 · {society.totalUnits} units</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-2.5">
@@ -174,7 +171,7 @@ export default function DashboardPage() {
             <CardTitle className="text-base font-semibold">
               {t.dashboard.fundBalances}
             </CardTitle>
-            <CardDescription>{society.financialYear} ledger snapshot</CardDescription>
+            <CardDescription>{society.financialYear}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {funds.map((fund) => {
@@ -205,15 +202,10 @@ export default function DashboardPage() {
       {/* Ledger & compliance row */}
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardHeader className="flex flex-row items-start justify-between gap-3">
-            <div className="space-y-1">
-              <CardTitle className="text-base font-semibold">
-                {t.dashboard.recentVouchers}
-              </CardTitle>
-              <CardDescription>
-                Double-entry postings tied to member receipts and vendor payments
-              </CardDescription>
-            </div>
+          <CardHeader className="flex flex-row items-center justify-between gap-3">
+            <CardTitle className="text-base font-semibold">
+              {t.dashboard.recentVouchers}
+            </CardTitle>
             <Button
               variant="ghost"
               size="sm"
@@ -268,11 +260,10 @@ export default function DashboardPage() {
         </Card>
 
         <Card>
-          <CardHeader className="gap-1">
+          <CardHeader>
             <CardTitle className="text-base font-semibold">
               {t.dashboard.upcomingGovernance}
             </CardTitle>
-            <CardDescription>{t.dashboard.complianceNote}</CardDescription>
           </CardHeader>
           <CardContent className="divide-y divide-border pt-0">
             {compliance.map((item) => (

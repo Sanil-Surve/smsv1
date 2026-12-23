@@ -65,6 +65,12 @@ function cloneInitial() {
   >
 }
 
+function roleLabel(role: DemoRole) {
+  if (role === "treasurer") return "Treasurer"
+  if (role === "committee") return "Committee Member"
+  return "Secretary"
+}
+
 export function DemoProvider({ children }: { children: React.ReactNode }) {
   const [datasets, setDatasets] = React.useState<Record<string, SocietyDemoDataset>>(
     cloneInitial
@@ -128,8 +134,8 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
           voucherType: "Receipt",
           narration: `Maintenance receipt ${bill.unitNo} (${receiptNo}) via ${mode}`,
           status: "posted",
-          createdBy: `Demo User (${role})`,
-          approvedBy: "Auto-posted (Verified Receipt)",
+          createdBy: roleLabel(role),
+          approvedBy: "Verified Receipt",
           lines: [
             {
               accountCode: "1020",
@@ -156,8 +162,8 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       })
 
       toast.add({
-        title: "Payment recorded & voucher posted",
-        description: `Double-entry receipt voucher created automatically (${mode}).`,
+        title: "Payment recorded",
+        description: `Receipt voucher posted (${mode}).`,
         type: "success",
       })
     },
@@ -201,8 +207,8 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       })
 
       toast.add({
-        title: "Draft bill generated",
-        description: "Added to the billing register with audit metadata.",
+        title: "Bill created",
+        description: "Added to billing register.",
         type: "success",
       })
     },
@@ -221,7 +227,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
           voucherType: "Journal",
           narration,
           status: "pending_approval",
-          createdBy: `Demo User (${role})`,
+          createdBy: roleLabel(role),
           lines,
         }
         return {
@@ -230,8 +236,8 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
         }
       })
       toast.add({
-        title: "Journal voucher submitted",
-        description: "Saved as Pending Approval (segregation of duties enforced).",
+        title: "Voucher submitted",
+        description: "Awaiting approval before posting.",
         type: "info",
       })
     },
@@ -256,8 +262,8 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
         ),
       }))
       toast.add({
-        title: "Voucher approved & posted",
-        description: "Posted to general ledger. Future edits require reversal.",
+        title: "Voucher approved",
+        description: "Posted to ledger.",
         type: "success",
       })
     },
@@ -279,7 +285,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
           voucherType: "Reversal",
           narration: `Reversal of ${target.voucherNo}: ${reason}`,
           status: "posted",
-          createdBy: `Demo User (${role})`,
+          createdBy: roleLabel(role),
           approvedBy: "Authorised Reversal",
           reversedVoucherNo: target.voucherNo,
           lines: target.lines.map((line) => ({
@@ -300,8 +306,8 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
         }
       })
       toast.add({
-        title: "Reversal entry posted",
-        description: "Original voucher preserved for audit trail; offsetting entry added.",
+        title: "Reversal posted",
+        description: "Offsetting entry recorded.",
         type: "warning",
       })
     },
@@ -334,7 +340,6 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       })
       toast.add({
         title: "Notice published",
-        description: "Circular added to resident archive with dispatch timestamp.",
         type: "success",
       })
     },
@@ -382,7 +387,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
           title: input.title,
           category: input.category,
           location: input.location,
-          raisedBy: `Demo User (${role})`,
+          raisedBy: roleLabel(role),
           assignedTo: "Society Manager",
           priority: input.priority,
           slaState: "on_track",
@@ -396,8 +401,8 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
         }
       })
       toast.add({
-        title: "Complaint ticket raised",
-        description: "SLA timer started and assigned to Society Manager.",
+        title: "Ticket created",
+        description: "Assigned to Society Manager.",
         type: "success",
       })
     },
@@ -421,7 +426,6 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       }))
       toast.add({
         title: `Ticket marked ${status.replace("_", " ")}`,
-        description: "Resident status feed updated.",
         type: "success",
       })
     },
@@ -431,8 +435,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
   const resetDemo = React.useCallback(() => {
     setDatasets(cloneInitial())
     toast.add({
-      title: "Demo data reset",
-      description: "Restored clean sample records for both societies.",
+      title: "Data reset",
       type: "info",
     })
   }, [])

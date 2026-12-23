@@ -118,11 +118,8 @@ export default function BillingPage() {
 
   return (
     <AppShell>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight">{t.billing.title}</h1>
-          <p className="text-sm text-muted-foreground">{t.billing.subtitle}</p>
-        </div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-2xl font-bold tracking-tight">{t.billing.title}</h1>
         <Button size="sm" className="rounded-lg" onClick={() => setDraftOpen(true)}>
           <PlusIcon className="size-4" aria-hidden="true" />
           <span>{t.billing.generateRun}</span>
@@ -155,9 +152,9 @@ export default function BillingPage() {
         <CardHeader className="gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle className="text-base font-semibold">
-              Billing Register — {activeData.society.shortName}
+              {activeData.society.shortName}
             </CardTitle>
-            <CardDescription>{activeData.society.chargeConfigNote}</CardDescription>
+            <CardDescription>Dec 2026</CardDescription>
           </div>
           <Tabs value={statusFilter} onValueChange={setStatusFilter}>
             <TabsList>
@@ -352,8 +349,7 @@ export default function BillingPage() {
           <DialogHeader>
             <DialogTitle>{t.billing.recordPayment}</DialogTitle>
             <DialogDescription>
-              Recording a payment updates the bill register and automatically posts a balanced
-              double-entry Receipt Voucher in Accounts.
+              Updates the bill and posts a receipt voucher.
             </DialogDescription>
           </DialogHeader>
           {payBill && (
@@ -430,7 +426,7 @@ export default function BillingPage() {
           <DialogHeader>
             <DialogTitle>{t.billing.generateRun}</DialogTitle>
             <DialogDescription>
-              Create a demo special-demand bill tied to an approved society resolution.
+              Add a special-demand bill for a unit.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={submitDraftBill} className="space-y-4">

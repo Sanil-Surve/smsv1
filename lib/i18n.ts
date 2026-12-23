@@ -5,8 +5,6 @@ export const copy: Record<
   {
     appName: string
     appSubtitle: string
-    demoBanner: string
-    resetDemo: string
     switchSociety: string
     nav: {
       overview: string
@@ -20,7 +18,6 @@ export const copy: Record<
     navGroupOps: string
     dashboard: {
       title: string
-      subtitle: string
       totalDues: string
       collected: string
       openComplaints: string
@@ -29,24 +26,19 @@ export const copy: Record<
       fundBalances: string
       recentVouchers: string
       upcomingGovernance: string
-      complianceNote: string
       viewAll: string
     }
     members: {
       title: string
-      subtitle: string
-      separationNote: string
       searchPlaceholder: string
     }
     billing: {
       title: string
-      subtitle: string
       generateRun: string
       recordPayment: string
     }
     accounts: {
       title: string
-      subtitle: string
       newVoucher: string
       totalDebits: string
       totalCredits: string
@@ -54,14 +46,12 @@ export const copy: Record<
     }
     governance: {
       title: string
-      subtitle: string
       meetingsTab: string
       noticesTab: string
       postNotice: string
     }
     complaints: {
       title: string
-      subtitle: string
       raiseComplaint: string
     }
     status: {
@@ -81,66 +71,55 @@ export const copy: Record<
 > = {
   en: {
     appName: "SMS",
-    appSubtitle: "Society Management System",
-    demoBanner: "Demo Mode · Sample Data",
-    resetDemo: "Reset Demo",
-    switchSociety: "Active Society",
-    navGroupMain: "Core Modules",
+    appSubtitle: "Society Management",
+    switchSociety: "Switch Society",
+    navGroupMain: "Core",
     navGroupOps: "Operations",
     nav: {
       overview: "Dashboard",
       members: "Units & Members",
-      billing: "Maintenance Billing",
-      accounts: "Accounts & Vouchers",
+      billing: "Billing",
+      accounts: "Accounts",
       governance: "Meetings & Notices",
       complaints: "Complaints",
     },
     dashboard: {
       title: "Dashboard",
-      subtitle: "Collections, funds, and pending governance items",
       totalDues: "Outstanding Dues",
-      collected: "Collected (Dec 2026)",
+      collected: "Collected",
       openComplaints: "Open Complaints",
-      bankAndFunds: "Total Fund Balance",
+      bankAndFunds: "Fund Balance",
       collectionProgress: "Collection Progress",
       fundBalances: "Fund Balances",
       recentVouchers: "Recent Vouchers",
-      upcomingGovernance: "Compliance Watch",
-      complianceNote: "Tracking aid only — validate against registered bye-laws.",
+      upcomingGovernance: "Upcoming Due Dates",
       viewAll: "View all",
     },
     members: {
       title: "Units & Members",
-      subtitle: "Track property ownership, membership, and occupancy separately",
-      separationNote:
-        "App registration never implies legal membership. Ownership, membership, and occupancy are tracked independently with effective dates.",
       searchPlaceholder: "Search flat, owner, member, or tenant…",
     },
     billing: {
-      title: "Maintenance Billing",
-      subtitle: "Configure charge heads, issue bills, and post receipts",
-      generateRun: "Draft Bill",
+      title: "Billing",
+      generateRun: "New Bill",
       recordPayment: "Record Payment",
     },
     accounts: {
-      title: "Accounts & Vouchers",
-      subtitle: "Balanced double-entry ledger with approval and reversal controls",
-      newVoucher: "New Journal Voucher",
+      title: "Accounts",
+      newVoucher: "New Voucher",
       totalDebits: "Total Debits",
       totalCredits: "Total Credits",
-      balanced: "Balanced Ledger",
+      balanced: "Balance Check",
     },
     governance: {
       title: "Meetings & Notices",
-      subtitle: "Track committee quorum, action items, and resident circulars",
-      meetingsTab: "Meetings & ATR",
-      noticesTab: "Notices & Circulars",
+      meetingsTab: "Meetings",
+      noticesTab: "Notices",
       postNotice: "Post Notice",
     },
     complaints: {
       title: "Complaints",
-      subtitle: "Assign service tickets, watch SLAs, and log resolutions",
-      raiseComplaint: "Raise Ticket",
+      raiseComplaint: "New Ticket",
     },
     status: {
       paid: "Paid",
@@ -158,66 +137,55 @@ export const copy: Record<
   },
   mr: {
     appName: "SMS",
-    appSubtitle: "सोसायटी व्यवस्थापन प्रणाली",
-    demoBanner: "डेमो मोड · नमुना डेटा",
-    resetDemo: "डेमो रीसेट करा",
-    switchSociety: "सक्रिय सोसायटी",
-    navGroupMain: "मुख्य विभाग",
+    appSubtitle: "सोसायटी व्यवस्थापन",
+    switchSociety: "सोसायटी निवडा",
+    navGroupMain: "मुख्य",
     navGroupOps: "कामकाज",
     nav: {
       overview: "डॅशबोर्ड",
       members: "सदनिका व सभासद",
-      billing: "देखभाल बिले",
-      accounts: "लेखा व व्हाउचर",
+      billing: "बिले",
+      accounts: "लेखा",
       governance: "बैठका व सूचना",
       complaints: "तक्रारी",
     },
     dashboard: {
-      title: "सोसायटी डॅशबोर्ड",
-      subtitle: "बिले, लेखा, बैठका आणि तक्रारींचा एकत्रित आढावा",
+      title: "डॅशबोर्ड",
       totalDues: "थकीत रक्कम",
-      collected: "जमा (डिसेंबर २०२६)",
+      collected: "जमा रक्कम",
       openComplaints: "प्रलंबित तक्रारी",
-      bankAndFunds: "एकूण निधी शिल्लक",
-      collectionProgress: "मासिक वसुली प्रगती",
-      fundBalances: "निधी शिल्लक तपशील",
-      recentVouchers: "अलीकडील लेखा व्हाउचर",
-      upcomingGovernance: "अनुपालन व बैठका स्मरणपत्रे",
-      complianceNote: "हे केवळ नोंद ठेवण्याचे साधन आहे — कायदेशीर प्रमाणपत्र नाही. नोंदणीकृत उपविधींनुसार तपासा.",
+      bankAndFunds: "निधी शिल्लक",
+      collectionProgress: "वसुली प्रगती",
+      fundBalances: "निधी तपशील",
+      recentVouchers: "अलीकडील व्हाउचर",
+      upcomingGovernance: "आगामी मुदती",
       viewAll: "सर्व पहा",
     },
     members: {
-      title: "सदनिका, मालकी व सभासदत्व",
-      subtitle: "मालकी, सहकारी सभासदत्व आणि प्रत्यक्ष वास्तव्य यांच्या स्वतंत्र नोंदी",
-      separationNote:
-        "अॅप नोंदणी म्हणजे कायदेशीर सभासदत्व नव्हे. मालकी, सभासदत्व आणि भाडेकरू नोंदी स्वतंत्र ठेवल्या आहेत.",
-      searchPlaceholder: "सदनिका, मालक, सभासद किंवा भाडेकरू शोधा…",
+      title: "सदनिका व सभासद",
+      searchPlaceholder: "सदनिका, मालक किंवा भाडेकरू शोधा…",
     },
     billing: {
-      title: "देखभाल बिले व पावत्या",
-      subtitle: "सोसायटीच्या उपविधीनुसार शुल्क रचना, बिलिंग आणि स्वयंचलित पावती व्हाउचर",
-      generateRun: "नवीन बिल तयार करा",
+      title: "बिले",
+      generateRun: "नवीन बिल",
       recordPayment: "पेमेंट नोंदवा",
     },
     accounts: {
-      title: "दुहेरी नोंद लेखा व व्हाउचर",
-      subtitle: "समतोल व्हाउचर (नावे = जमा), मंजुरी प्रक्रिया आणि केवळ उलट नोंदीद्वारे दुरुस्ती",
-      newVoucher: "नवीन जर्नल व्हाउचर",
-      totalDebits: "एकूण नावे (Debit)",
-      totalCredits: "एकूण जमा (Credit)",
-      balanced: "समतोल खातेवही",
+      title: "लेखा",
+      newVoucher: "नवीन व्हाउचर",
+      totalDebits: "एकूण नावे",
+      totalCredits: "एकूण जमा",
+      balanced: "समतोल",
     },
     governance: {
-      title: "बैठका, ठराव व सूचना",
-      subtitle: "समिती बैठका, गणपूर्ती तपासणी, कार्यवाही अहवाल आणि परिपत्रके",
-      meetingsTab: "बैठका व कार्यवाही",
-      noticesTab: "सूचना व परिपत्रके",
-      postNotice: "सूचना प्रकाशित करा",
+      title: "बैठका व सूचना",
+      meetingsTab: "बैठका",
+      noticesTab: "सूचना",
+      postNotice: "सूचना टाका",
     },
     complaints: {
-      title: "तक्रारी व मदत कक्ष",
-      subtitle: "तक्रार वाटप, कालमर्यादा (SLA) ट्रॅकिंग आणि निवारण नोंदी",
-      raiseComplaint: "तक्रार नोंदवा",
+      title: "तक्रारी",
+      raiseComplaint: "नवीन तक्रार",
     },
     status: {
       paid: "जमा",

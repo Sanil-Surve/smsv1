@@ -14,7 +14,6 @@ import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
@@ -110,11 +109,8 @@ export default function ComplaintsPage() {
 
   return (
     <AppShell>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight">{t.complaints.title}</h1>
-          <p className="text-sm text-muted-foreground">{t.complaints.subtitle}</p>
-        </div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-2xl font-bold tracking-tight">{t.complaints.title}</h1>
         <Button size="sm" className="rounded-lg" onClick={() => setNewOpen(true)}>
           <PlusIcon className="size-4" aria-hidden="true" />
           <span>{t.complaints.raiseComplaint}</span>
@@ -123,14 +119,9 @@ export default function ComplaintsPage() {
 
       <Card>
         <CardHeader className="gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="text-base font-semibold">
-              Helpdesk Tickets ({tickets.length})
-            </CardTitle>
-            <CardDescription>
-              Click any ticket to update progress or record resolution notes
-            </CardDescription>
-          </div>
+          <CardTitle className="text-base font-semibold">
+            Tickets ({tickets.length})
+          </CardTitle>
           <Tabs value={statusFilter} onValueChange={setStatusFilter}>
             <TabsList>
               <TabsTrigger value="all">All</TabsTrigger>

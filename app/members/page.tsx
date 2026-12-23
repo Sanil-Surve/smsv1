@@ -19,7 +19,6 @@ import { Badge } from "@/components/ui/badge"
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
@@ -71,24 +70,14 @@ export default function MembersPage() {
     <AppShell>
       <div className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight">{t.members.title}</h1>
-        <p className="text-sm text-muted-foreground">{t.members.subtitle}</p>
-      </div>
-
-      {/* Domain Invariant Callout */}
-      <div className="flex items-start gap-2.5 border-l-2 border-primary pl-3 text-sm text-muted-foreground">
-        <p className="leading-relaxed">{t.members.separationNote}</p>
       </div>
 
       <Card>
         <CardHeader className="gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle className="text-base font-semibold">
-              Property & Member Register ({filteredUnits.length})
+              {activeData.society.shortName} ({filteredUnits.length})
             </CardTitle>
-            <CardDescription>
-              {activeData.society.shortName} · Click any unit to inspect separated ownership,
-              membership, occupancy & parking entities
-            </CardDescription>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative">
@@ -235,9 +224,7 @@ export default function MembersPage() {
           {selectedUnit && (
             <>
               <SheetHeader className="border-b border-border pb-4">
-                <div className="text-xs text-muted-foreground">
-                  {selectedUnit.wing} · {selectedUnit.unitId}
-                </div>
+                <div className="text-xs text-muted-foreground">{selectedUnit.wing}</div>
                 <SheetTitle className="text-xl font-bold">
                   Unit {selectedUnit.unitNo}
                 </SheetTitle>
@@ -252,10 +239,7 @@ export default function MembersPage() {
                 <section className="space-y-2.5">
                   <div className="flex items-center gap-2 text-sm font-semibold">
                     <KeyRoundIcon className="size-4 text-primary" aria-hidden="true" />
-                    <span>Ownership Entity</span>
-                    <span className="ml-auto text-xs font-normal text-muted-foreground">
-                      {selectedUnit.ownership.ownershipId}
-                    </span>
+                    <span>Ownership</span>
                   </div>
                   <div className="space-y-2 rounded-lg border border-border bg-background/70 p-3">
                     {selectedUnit.ownership.parties.map((party) => (
@@ -284,10 +268,7 @@ export default function MembersPage() {
                 <section className="space-y-2.5">
                   <div className="flex items-center gap-2 text-sm font-semibold">
                     <ShieldCheckIcon className="size-4 text-success" aria-hidden="true" />
-                    <span>Co-operative Membership Entity</span>
-                    <span className="ml-auto text-xs font-normal text-muted-foreground">
-                      {selectedUnit.membership.membershipId}
-                    </span>
+                    <span>Membership</span>
                   </div>
                   <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-background/70 p-3 text-sm">
                     <div>
@@ -321,10 +302,7 @@ export default function MembersPage() {
                 <section className="space-y-2.5">
                   <div className="flex items-center gap-2 text-sm font-semibold">
                     <HomeIcon className="size-4 text-warning" aria-hidden="true" />
-                    <span>Physical Occupancy Entity</span>
-                    <span className="ml-auto text-xs font-normal text-muted-foreground">
-                      {selectedUnit.occupancy.occupancyId}
-                    </span>
+                    <span>Occupancy</span>
                   </div>
                   <div className="space-y-2 rounded-lg border border-border bg-background/70 p-3 text-sm">
                     <div className="flex items-center justify-between">

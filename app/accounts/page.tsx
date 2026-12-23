@@ -6,7 +6,6 @@ import {
   PlusIcon,
   RotateCcwIcon,
   ScaleIcon,
-  ShieldAlertIcon,
 } from "lucide-react"
 
 import { AppShell } from "@/components/app-shell"
@@ -122,11 +121,8 @@ export default function AccountsPage() {
 
   return (
     <AppShell>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight">{t.accounts.title}</h1>
-          <p className="text-sm text-muted-foreground">{t.accounts.subtitle}</p>
-        </div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-2xl font-bold tracking-tight">{t.accounts.title}</h1>
         <Button size="sm" className="rounded-lg" onClick={() => setNewOpen(true)}>
           <PlusIcon className="size-4" aria-hidden="true" />
           <span>{t.accounts.newVoucher}</span>
@@ -160,27 +156,13 @@ export default function AccountsPage() {
         </div>
       </Card>
 
-      {/* Segregation of duties notice */}
-      <div className="flex items-start gap-2.5 border-l-2 border-warning pl-3 text-xs text-muted-foreground">
-        <ShieldAlertIcon className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
-        <p className="leading-relaxed">
-          <strong className="text-foreground">Segregation of duties & reversal-only ledger:</strong>{" "}
-          New journal entries start as <span className="font-medium text-foreground">Pending Approval</span>{" "}
-          until approved by an authorised officer. Posted vouchers cannot be edited or deleted —
-          corrections post an offsetting <span className="font-medium text-foreground">Reversal</span>{" "}
-          voucher.
-        </p>
-      </div>
-
       {/* Vouchers Register */}
       <Card>
         <CardHeader>
           <CardTitle className="text-base font-semibold">
-            Voucher Register — {activeData.society.shortName} ({activeData.vouchers.length})
+            Vouchers ({activeData.vouchers.length})
           </CardTitle>
-          <CardDescription>
-            {activeData.society.financialYear} · ACID double-entry journal lines
-          </CardDescription>
+          <CardDescription>{activeData.society.financialYear}</CardDescription>
         </CardHeader>
         <CardContent className="divide-y divide-border px-0 pb-1 pt-0">
           {activeData.vouchers.map((v) => {
@@ -264,7 +246,7 @@ export default function AccountsPage() {
                       ))}
                       <TableRow className="bg-muted/40 font-semibold">
                         <TableCell colSpan={2} className="pl-5 text-xs text-muted-foreground">
-                          Totals (must balance)
+                          Total
                         </TableCell>
                         <TableCell className="money text-right text-xs">
                           {formatINR(vDr)}
@@ -288,7 +270,7 @@ export default function AccountsPage() {
           <DialogHeader>
             <DialogTitle>{t.accounts.newVoucher}</DialogTitle>
             <DialogDescription>
-              Debit and credit totals must match exactly before submitting for approval.
+              Debits and credits must match before submitting.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={submitJournal} className="space-y-4">
@@ -407,9 +389,8 @@ export default function AccountsPage() {
           <DialogHeader>
             <DialogTitle>Reverse Posted Voucher</DialogTitle>
             <DialogDescription>
-              Posts an offsetting reversal entry for{" "}
-              <span className="font-mono font-semibold">{revTarget?.voucherNo}</span> while
-              retaining the original entry in the audit log.
+              Posts an offsetting reversal for{" "}
+              <span className="font-mono font-semibold">{revTarget?.voucherNo}</span>.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={submitReversal} className="space-y-4">

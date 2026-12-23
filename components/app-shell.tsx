@@ -10,13 +10,11 @@ import {
   CalendarCheck2Icon,
   CheckIcon,
   ChevronsUpDownIcon,
-  FlaskConicalIcon,
   LanguagesIcon,
   LayoutDashboardIcon,
   MessageSquareWarningIcon,
   MoonIcon,
   ReceiptIndianRupeeIcon,
-  RotateCcwIcon,
   ShieldCheckIcon,
   SunIcon,
   UserIcon,
@@ -34,7 +32,6 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
@@ -72,7 +69,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setActiveSocietyId,
     setLocale,
     setRole,
-    resetDemo,
   } = useDemo()
 
   const t = copy[locale]
@@ -136,7 +132,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-64" align="start">
               <DropdownMenuGroup>
-                <DropdownMenuLabel>{t.switchSociety} (Tenant Isolation)</DropdownMenuLabel>
+                <DropdownMenuLabel>{t.switchSociety}</DropdownMenuLabel>
                 {societies.map((soc) => {
                   const selected = soc.societyId === activeSocietyId
                   return (
@@ -148,10 +144,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       <div className="grid gap-0.5">
                         <span className="text-sm font-medium">{soc.shortName}</span>
                         <span className="text-xs text-muted-foreground">
-                          {soc.city} · {soc.totalUnits} flats · {soc.plan}
-                        </span>
-                        <span className="text-[11px] text-muted-foreground">
-                          {soc.societyId}
+                          {soc.city} · {soc.totalUnits} flats
                         </span>
                       </div>
                       {selected && (
@@ -238,7 +231,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-56" side="top" align="start">
               <DropdownMenuGroup>
-                <DropdownMenuLabel>Preview Role</DropdownMenuLabel>
+                <DropdownMenuLabel>Role</DropdownMenuLabel>
                 {(Object.keys(ROLE_LABELS) as DemoRole[]).map((r) => (
                   <DropdownMenuItem
                     key={r}
@@ -250,11 +243,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={resetDemo}>
-                <RotateCcwIcon className="size-4" aria-hidden="true" />
-                <span>{t.resetDemo}</span>
-              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </SidebarFooter>
@@ -266,18 +254,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex min-w-0 items-center gap-2">
             <SidebarTrigger />
             <Separator orientation="vertical" className="mr-1 h-5" />
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="hidden items-center gap-1.5 text-xs font-medium text-muted-foreground sm:inline-flex">
-                <FlaskConicalIcon className="size-3.5 text-primary" aria-hidden="true" />
-                <span>{t.demoBanner}</span>
-              </span>
-              <span className="hidden text-muted-foreground/50 md:inline" aria-hidden="true">
-                /
-              </span>
-              <span className="truncate text-xs text-muted-foreground">
-                {activeData.society.registrationNo}
-              </span>
-            </div>
+            <span className="truncate text-sm font-medium text-foreground">
+              {activeData.society.shortName}
+            </span>
+            <span className="hidden text-xs text-muted-foreground md:inline">
+              {activeData.society.registrationNo}
+            </span>
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
@@ -299,15 +281,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               <SunIcon className="size-4 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
               <MoonIcon className="absolute size-4 scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="hidden rounded-lg text-muted-foreground sm:inline-flex"
-              onClick={resetDemo}
-            >
-              <RotateCcwIcon className="size-3.5" aria-hidden="true" />
-              <span>{t.resetDemo}</span>
             </Button>
           </div>
         </header>

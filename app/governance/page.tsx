@@ -84,11 +84,8 @@ export default function GovernancePage() {
 
   return (
     <AppShell>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight">{t.governance.title}</h1>
-          <p className="text-sm text-muted-foreground">{t.governance.subtitle}</p>
-        </div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-2xl font-bold tracking-tight">{t.governance.title}</h1>
         <Button size="sm" className="rounded-lg" onClick={() => setNoticeOpen(true)}>
           <PlusIcon className="size-4" aria-hidden="true" />
           <span>{t.governance.postNotice}</span>
@@ -178,7 +175,7 @@ export default function GovernancePage() {
 
                   <div className="space-y-2">
                     <h3 className="text-xs font-medium text-muted-foreground">
-                      Action Taken Report (click to toggle)
+                      Action items
                     </h3>
                     <div className="space-y-2">
                       {meeting.actionItems.map((item) => {
@@ -225,13 +222,6 @@ export default function GovernancePage() {
         </TabsContent>
 
         <TabsContent value="notices" className="space-y-4">
-          <div className="flex items-start gap-2.5 border-l-2 border-primary pl-3 text-xs text-muted-foreground">
-            <span>
-              App read/acknowledgement counts are tracking indicators only — not legal proof of
-              statutory notice service unless validated under applicable law.
-            </span>
-          </div>
-
           <div className="grid gap-4 md:grid-cols-2">
             {activeData.notices.map((notice) => {
               const pct = Math.round((notice.acknowledgedCount / notice.totalAudience) * 100)
@@ -281,8 +271,7 @@ export default function GovernancePage() {
           <DialogHeader>
             <DialogTitle>{t.governance.postNotice}</DialogTitle>
             <DialogDescription>
-              Circulate a demo notice or circular to residents in{" "}
-              {activeData.society.shortName}.
+              Publish a notice to residents in {activeData.society.shortName}.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={submitNotice} className="space-y-4">

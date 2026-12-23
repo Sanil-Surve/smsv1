@@ -26,9 +26,9 @@ const fontMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "SMS — Society Management System Demo",
+  title: "SMS — Society Management System",
   description:
-    "Interactive customer demo for the multi-tenant Digital Co-operative Housing Society ERP using sample data.",
+    "Digital co-operative housing society administration, billing, accounting, and governance.",
 }
 
 export default function RootLayout({
