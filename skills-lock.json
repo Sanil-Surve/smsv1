@@ -1,5 +1,12 @@
 {
   "skills": {
+    "next-cache-components-adoption": {
+      "commit": "1a55998f9d3e6c97851a9760e89638aac1d6f4e9",
+      "computedHash": "faf158a901777faa978d0999ee785a6579ee22eea2f43447962d0b53ff183b14",
+      "skillPath": "skills/next-cache-components-adoption/SKILL.md",
+      "source": "vercel/next.js",
+      "sourceType": "github"
+    },
     "next-dev-loop": {
       "commit": "1a55998f9d3e6c97851a9760e89638aac1d6f4e9",
       "computedHash": "7295a064e578716744de10dd24bff2b9a289354bb7c0fa525330201d44696b6c",
@@ -12,6 +19,13 @@
       "computedHash": "4b7a4799df8df158aceae085679587c171349f276dc8f355025bfda9b28160b3",
       "skillPath": "plugins/nextjs-expert/skills/nextjs-shadcn/SKILL.md",
       "source": "Fusengine/claude-plugins",
+      "sourceType": "github"
+    },
+    "prisma-postgres": {
+      "commit": "92986ad575a33dfb0ed511d7d8a388598d34e2c0",
+      "computedHash": "bc15ea262db09a5372b2308d08d553d1437398b8eaf282d6c811db9b22524d85",
+      "skillPath": "prisma-postgres/SKILL.md",
+      "source": "prisma/skills",
       "sourceType": "github"
     }
   },
