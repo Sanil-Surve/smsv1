@@ -134,49 +134,46 @@ export default function AccountsPage() {
       </div>
 
       {/* Double-Entry Balance Strip */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="rounded-xl border-border bg-card shadow-xs">
-          <CardContent className="p-4">
+      <Card className="py-0">
+        <div className="grid divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="px-6 py-4">
             <div className="text-xs font-medium text-muted-foreground">
               {t.accounts.totalDebits}
             </div>
             <div className="money mt-1 text-2xl font-bold">{formatINR(totalDebits)}</div>
-          </CardContent>
-        </Card>
-        <Card className="rounded-xl border-border bg-card shadow-xs">
-          <CardContent className="p-4">
+          </div>
+          <div className="px-6 py-4">
             <div className="text-xs font-medium text-muted-foreground">
               {t.accounts.totalCredits}
             </div>
             <div className="money mt-1 text-2xl font-bold">{formatINR(totalCredits)}</div>
-          </CardContent>
-        </Card>
-        <Card className="rounded-xl border-success/25 bg-success-soft/60 shadow-xs">
-          <CardContent className="flex items-center justify-between p-4">
+          </div>
+          <div className="flex items-center justify-between px-6 py-4">
             <div>
               <div className="text-xs font-medium text-success">{t.accounts.balanced}</div>
               <div className="money mt-1 text-2xl font-bold text-success">
-                {difference === 0 ? "₹0 Diff" : formatINR(difference)}
+                {difference === 0 ? "₹0 diff" : formatINR(difference)}
               </div>
             </div>
-            <ScaleIcon className="size-8 text-success/70" aria-hidden="true" />
-          </CardContent>
-        </Card>
-      </div>
+            <ScaleIcon className="size-6 text-success/75" aria-hidden="true" />
+          </div>
+        </div>
+      </Card>
 
       {/* Segregation of duties notice */}
-      <div className="flex items-start gap-3 rounded-xl border border-warning/25 bg-warning-soft/70 px-4 py-3 text-xs text-warning">
-        <ShieldAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <div className="flex items-start gap-2.5 border-l-2 border-warning pl-3 text-xs text-muted-foreground">
+        <ShieldAlertIcon className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
         <p className="leading-relaxed">
-          <strong>Segregation of duties & reversal-only ledger:</strong> New journal entries
-          land as <em>Pending Approval</em> until approved by an authorised officer. Posted
-          vouchers cannot be silently edited or deleted — corrections create an offsetting{" "}
-          <em>Reversal</em> voucher preserving audit history.
+          <strong className="text-foreground">Segregation of duties & reversal-only ledger:</strong>{" "}
+          New journal entries start as <span className="font-medium text-foreground">Pending Approval</span>{" "}
+          until approved by an authorised officer. Posted vouchers cannot be edited or deleted —
+          corrections post an offsetting <span className="font-medium text-foreground">Reversal</span>{" "}
+          voucher.
         </p>
       </div>
 
       {/* Vouchers Register */}
-      <Card className="rounded-xl border-border bg-card shadow-xs">
+      <Card>
         <CardHeader>
           <CardTitle className="text-base font-semibold">
             Voucher Register — {activeData.society.shortName} ({activeData.vouchers.length})
@@ -185,16 +182,13 @@ export default function AccountsPage() {
             {activeData.society.financialYear} · ACID double-entry journal lines
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="divide-y divide-border px-0 pb-1 pt-0">
           {activeData.vouchers.map((v) => {
             const vDr = v.lines.reduce((s, l) => s + l.debit, 0)
             const vCr = v.lines.reduce((s, l) => s + l.credit, 0)
             return (
-              <div
-                key={v.voucherId}
-                className="overflow-hidden rounded-xl border border-border bg-background/50"
-              >
-                <div className="flex flex-col gap-3 border-b border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <div key={v.voucherId} className="space-y-3 py-5 first:pt-2 last:pb-3">
+                <div className="flex flex-col gap-3 px-5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="space-y-0.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-xs font-bold">{v.voucherNo}</span>
@@ -242,16 +236,16 @@ export default function AccountsPage() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="pl-4">Account</TableHead>
+                        <TableHead className="pl-5">Account</TableHead>
                         <TableHead>Ref</TableHead>
                         <TableHead className="text-right">Debit (₹)</TableHead>
-                        <TableHead className="pr-4 text-right">Credit (₹)</TableHead>
+                        <TableHead className="pr-5 text-right">Credit (₹)</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {v.lines.map((line, idx) => (
                         <TableRow key={`${v.voucherId}-${idx}`}>
-                          <TableCell className="pl-4 text-sm">
+                          <TableCell className="pl-5 text-sm">
                             <span className="mr-2 font-mono text-xs text-muted-foreground">
                               {line.accountCode}
                             </span>
@@ -263,19 +257,19 @@ export default function AccountsPage() {
                           <TableCell className="money text-right font-medium">
                             {line.debit > 0 ? formatINR(line.debit) : "—"}
                           </TableCell>
-                          <TableCell className="money pr-4 text-right font-medium">
+                          <TableCell className="money pr-5 text-right font-medium">
                             {line.credit > 0 ? formatINR(line.credit) : "—"}
                           </TableCell>
                         </TableRow>
                       ))}
                       <TableRow className="bg-muted/40 font-semibold">
-                        <TableCell colSpan={2} className="pl-4 text-xs text-muted-foreground">
+                        <TableCell colSpan={2} className="pl-5 text-xs text-muted-foreground">
                           Totals (must balance)
                         </TableCell>
                         <TableCell className="money text-right text-xs">
                           {formatINR(vDr)}
                         </TableCell>
-                        <TableCell className="money pr-4 text-right text-xs">
+                        <TableCell className="money pr-5 text-right text-xs">
                           {formatINR(vCr)}
                         </TableCell>
                       </TableRow>

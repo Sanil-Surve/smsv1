@@ -130,32 +130,28 @@ export default function BillingPage() {
       </div>
 
       {/* Summary Strip */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="rounded-xl border-border bg-card shadow-xs">
-          <CardContent className="p-4">
+      <Card className="py-0">
+        <div className="grid divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="px-6 py-4">
             <div className="text-xs font-medium text-muted-foreground">Total Billed</div>
             <div className="money mt-1 text-2xl font-bold">{formatINR(totalBilled)}</div>
-          </CardContent>
-        </Card>
-        <Card className="rounded-xl border-border bg-card shadow-xs">
-          <CardContent className="p-4">
+          </div>
+          <div className="px-6 py-4">
             <div className="text-xs font-medium text-muted-foreground">Collected</div>
             <div className="money mt-1 text-2xl font-bold text-success">
               {formatINR(totalCollected)}
             </div>
-          </CardContent>
-        </Card>
-        <Card className="rounded-xl border-border bg-card shadow-xs">
-          <CardContent className="p-4">
+          </div>
+          <div className="px-6 py-4">
             <div className="text-xs font-medium text-muted-foreground">Pending Dues</div>
             <div className="money mt-1 text-2xl font-bold text-danger">
               {formatINR(totalPending)}
             </div>
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </div>
+      </Card>
 
-      <Card className="rounded-xl border-border bg-card shadow-xs">
+      <Card>
         <CardHeader className="gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle className="text-base font-semibold">
@@ -271,8 +267,8 @@ export default function BillingPage() {
 
               <div className="flex flex-col gap-4 p-6">
                 <div className="space-y-2.5">
-                  <div className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                    Itemised Charge Heads
+                  <div className="text-xs font-medium text-muted-foreground">
+                    Itemised charge heads
                   </div>
                   <div className="rounded-lg border border-border bg-background/70">
                     {detailBill.lines.map((line, i) => (

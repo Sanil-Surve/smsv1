@@ -19,6 +19,7 @@ import {
   RotateCcwIcon,
   ShieldCheckIcon,
   SunIcon,
+  UserIcon,
   UsersIcon,
 } from "lucide-react"
 
@@ -26,7 +27,6 @@ import { useDemo } from "@/components/demo-provider"
 import { copy } from "@/lib/i18n"
 import type { DemoRole } from "@/lib/types"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import {
   DropdownMenu,
@@ -95,7 +95,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Sidebar collapsible="icon" className="border-r border-sidebar-border">
         <SidebarHeader className="gap-3 p-3">
           <div className="flex items-center gap-2.5 px-1">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <Building2Icon className="size-4" aria-hidden="true" />
             </div>
             <div className="grid min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:hidden">
@@ -113,7 +113,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               render={
                 <SidebarMenuButton
                   size="lg"
-                  className="border border-border bg-background/80 hover:bg-accent"
+                  className="bg-muted/60 hover:bg-accent"
                   tooltip={activeData.society.shortName}
                 />
               }
@@ -150,7 +150,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <span className="text-xs text-muted-foreground">
                           {soc.city} · {soc.totalUnits} flats · {soc.plan}
                         </span>
-                        <span className="font-mono text-[10px] text-muted-foreground">
+                        <span className="text-[11px] text-muted-foreground">
                           {soc.societyId}
                         </span>
                       </div>
@@ -220,11 +220,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <SidebarMenuButton size="lg" tooltip={`Role: ${ROLE_LABELS[role]}`} />
               }
             >
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary">
-                {ROLE_LABELS[role]
-                  .split(" ")
-                  .map((w) => w[0])
-                  .join("")}
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                <UserIcon className="size-4" aria-hidden="true" />
               </div>
               <div className="grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
                 <span className="truncate text-xs font-semibold">
@@ -265,19 +262,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </Sidebar>
 
       <SidebarInset className="min-w-0 bg-background">
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border bg-card/90 px-4 backdrop-blur-sm">
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-4">
           <div className="flex min-w-0 items-center gap-2">
             <SidebarTrigger />
             <Separator orientation="vertical" className="mr-1 h-5" />
-            <div className="flex min-w-0 items-center gap-2">
-              <Badge
-                variant="outline"
-                className="hidden gap-1 border-primary/25 bg-primary-soft text-primary sm:inline-flex"
-              >
-                <FlaskConicalIcon className="size-3" aria-hidden="true" />
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="hidden items-center gap-1.5 text-xs font-medium text-muted-foreground sm:inline-flex">
+                <FlaskConicalIcon className="size-3.5 text-primary" aria-hidden="true" />
                 <span>{t.demoBanner}</span>
-              </Badge>
-              <span className="truncate text-xs text-muted-foreground md:inline">
+              </span>
+              <span className="hidden text-muted-foreground/50 md:inline" aria-hidden="true">
+                /
+              </span>
+              <span className="truncate text-xs text-muted-foreground">
                 {activeData.society.registrationNo}
               </span>
             </div>

@@ -5,7 +5,6 @@ import {
   CalendarIcon,
   CheckCircle2Icon,
   CircleIcon,
-  InfoIcon,
   MegaphoneIcon,
   PlusIcon,
   UsersIcon,
@@ -111,7 +110,7 @@ export default function GovernancePage() {
             const quorumMet =
               meeting.attendeesCount > 0 && meeting.attendeesCount >= meeting.quorumRequired
             return (
-              <Card key={meeting.meetingId} className="rounded-xl border-border bg-card shadow-xs">
+              <Card key={meeting.meetingId}>
                 <CardHeader className="gap-2 sm:flex-row sm:items-start sm:justify-between">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -156,8 +155,8 @@ export default function GovernancePage() {
                 <CardContent className="grid gap-5 md:grid-cols-2">
                   <div className="space-y-4">
                     <div>
-                      <h3 className="mb-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                        Agenda Items
+                      <h3 className="mb-1.5 text-xs font-medium text-muted-foreground">
+                        Agenda items
                       </h3>
                       <ul className="list-disc space-y-1 pl-4 text-sm">
                         {meeting.agenda.map((a) => (
@@ -166,7 +165,7 @@ export default function GovernancePage() {
                       </ul>
                     </div>
                     <div>
-                      <h3 className="mb-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                      <h3 className="mb-1.5 text-xs font-medium text-muted-foreground">
                         Resolutions
                       </h3>
                       <ul className="list-disc space-y-1 pl-4 text-sm text-muted-foreground">
@@ -178,7 +177,7 @@ export default function GovernancePage() {
                   </div>
 
                   <div className="space-y-2">
-                    <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                    <h3 className="text-xs font-medium text-muted-foreground">
                       Action Taken Report (click to toggle)
                     </h3>
                     <div className="space-y-2">
@@ -226,8 +225,7 @@ export default function GovernancePage() {
         </TabsContent>
 
         <TabsContent value="notices" className="space-y-4">
-          <div className="flex items-start gap-2.5 rounded-xl border border-primary/20 bg-primary-soft px-4 py-2.5 text-xs text-primary">
-            <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <div className="flex items-start gap-2.5 border-l-2 border-primary pl-3 text-xs text-muted-foreground">
             <span>
               App read/acknowledgement counts are tracking indicators only — not legal proof of
               statutory notice service unless validated under applicable law.
@@ -238,7 +236,7 @@ export default function GovernancePage() {
             {activeData.notices.map((notice) => {
               const pct = Math.round((notice.acknowledgedCount / notice.totalAudience) * 100)
               return (
-                <Card key={notice.noticeId} className="rounded-xl border-border bg-card shadow-xs">
+                <Card key={notice.noticeId}>
                   <CardHeader className="pb-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">

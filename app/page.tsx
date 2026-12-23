@@ -1,25 +1,13 @@
 "use client"
 
 import Link from "next/link"
-import {
-  AlertTriangleIcon,
-  ArrowRightIcon,
-  BookOpenCheckIcon,
-  Building2Icon,
-  CalendarClockIcon,
-  InfoIcon,
-  MessageSquareWarningIcon,
-  ReceiptIndianRupeeIcon,
-  ShieldCheckIcon,
-  WalletIcon,
-} from "lucide-react"
+import { ArrowRightIcon, ReceiptIndianRupeeIcon } from "lucide-react"
 
 import { AppShell } from "@/components/app-shell"
 import { useDemo } from "@/components/demo-provider"
 import { StatusBadge } from "@/components/status-badge"
 import { copy } from "@/lib/i18n"
 import { formatDate, formatINR } from "@/lib/format"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -54,37 +42,53 @@ export default function DashboardPage() {
   const totalFunds = funds.reduce((sum, f) => sum + f.balance, 0)
   const pendingVouchers = vouchers.filter((v) => v.status === "pending_approval").length
 
+  const kpis = [
+    {
+      label: t.dashboard.totalDues,
+      value: formatINR(totalDues),
+      hint: `${overdueCount} overdue bill${overdueCount === 1 ? "" : "s"} in register`,
+    },
+    {
+      label: t.dashboard.collected,
+      value: formatINR(totalCollected),
+      hint: `${collectionPct}% of ${formatINR(totalBilled)} billed`,
+    },
+    {
+      label: t.dashboard.bankAndFunds,
+      value: formatINR(totalFunds),
+      hint: `${society.bankName} (${society.bankAccountMasked})`,
+    },
+    {
+      label: t.dashboard.openComplaints,
+      value: String(openComplaints.length),
+      hint:
+        breachedCount > 0 ? `${breachedCount} SLA breach alert` : "All within SLA target",
+    },
+  ]
+
   return (
     <AppShell>
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight">{t.dashboard.title}</h1>
-            <Badge variant="outline" className="rounded-full text-[11px] font-medium">
-              {society.byeLawRef}
-            </Badge>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            {society.name} — {t.dashboard.subtitle}
+      {/* Page header — single horizontal row, 1 primary action */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 space-y-0.5">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            {t.dashboard.title}
+          </h1>
+          <p className="truncate text-sm text-muted-foreground">
+            {society.name} · {society.city} · {society.byeLawRef}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            className="rounded-lg"
-            nativeButton={false}
-            render={<Link href="/accounts" />}
-          >
-            <BookOpenCheckIcon className="size-4" aria-hidden="true" />
-            <span>
-              {pendingVouchers} {t.status.pending_approval}
-            </span>
-          </Button>
+        <div className="flex shrink-0 items-center gap-4">
+          {pendingVouchers > 0 && (
+            <Link
+              href="/accounts"
+              className="text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {pendingVouchers} pending approval
+            </Link>
+          )}
           <Button
             size="sm"
-            className="rounded-lg"
             nativeButton={false}
             render={<Link href="/billing" />}
           >
@@ -94,131 +98,69 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* KPI Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="rounded-xl border-border bg-card shadow-xs">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              {t.dashboard.totalDues}
-            </CardTitle>
-            <div className="flex size-8 items-center justify-center rounded-lg bg-danger-soft text-danger">
-              <AlertTriangleIcon className="size-4" aria-hidden="true" />
+      {/* Unified KPI strip — 1 surface, hairline dividers, zero nested boxes */}
+      <Card className="py-0">
+        <div className="grid divide-y divide-border sm:grid-cols-2 sm:divide-x sm:divide-y-0 xl:grid-cols-4">
+          {kpis.map((kpi) => (
+            <div key={kpi.label} className="flex flex-col gap-1.5 px-6 py-5">
+              <span className="text-xs font-medium text-muted-foreground">
+                {kpi.label}
+              </span>
+              <span className="money text-[28px] leading-9 font-bold tracking-tight text-foreground">
+                {kpi.value}
+              </span>
+              <span className="text-xs text-muted-foreground">{kpi.hint}</span>
             </div>
-          </CardHeader>
-          <CardContent className="space-y-1">
-            <div className="money text-3xl font-bold tracking-tight text-foreground">
-              {formatINR(totalDues)}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {overdueCount} overdue bill{overdueCount === 1 ? "" : "s"} in register
-            </p>
-          </CardContent>
-        </Card>
+          ))}
+        </div>
+      </Card>
 
-        <Card className="rounded-xl border-border bg-card shadow-xs">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              {t.dashboard.collected}
+      {/* Primary analytical row */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader className="gap-1">
+            <CardTitle className="text-base font-semibold">
+              {t.dashboard.collectionProgress}
             </CardTitle>
-            <div className="flex size-8 items-center justify-center rounded-lg bg-success-soft text-success">
-              <ReceiptIndianRupeeIcon className="size-4" aria-hidden="true" />
-            </div>
+            <CardDescription>
+              {society.totalUnits} units · {society.chargeConfigNote}
+            </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-1">
-            <div className="money text-3xl font-bold tracking-tight text-foreground">
-              {formatINR(totalCollected)}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {collectionPct}% of {formatINR(totalBilled)} billed
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="rounded-xl border-border bg-card shadow-xs">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              {t.dashboard.bankAndFunds}
-            </CardTitle>
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary-soft text-primary">
-              <WalletIcon className="size-4" aria-hidden="true" />
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-1">
-            <div className="money text-3xl font-bold tracking-tight text-foreground">
-              {formatINR(totalFunds)}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {society.bankName} ({society.bankAccountMasked})
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="rounded-xl border-border bg-card shadow-xs">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              {t.dashboard.openComplaints}
-            </CardTitle>
-            <div className="flex size-8 items-center justify-center rounded-lg bg-warning-soft text-warning">
-              <MessageSquareWarningIcon className="size-4" aria-hidden="true" />
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-1">
-            <div className="money text-3xl font-bold tracking-tight text-foreground">
-              {openComplaints.length}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {breachedCount > 0 ? `${breachedCount} SLA breach alert` : "All within SLA target"}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Middle Row: Collection Progress + Funds */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="rounded-xl border-border bg-card shadow-xs lg:col-span-2">
-          <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <div>
-              <CardTitle className="text-base font-semibold">
-                {t.dashboard.collectionProgress}
-              </CardTitle>
-              <CardDescription>{society.chargeConfigNote}</CardDescription>
-            </div>
-            <Badge
-              variant="outline"
-              className="shrink-0 rounded-full border-primary/25 bg-primary-soft text-primary"
-            >
-              <Building2Icon className="size-3" aria-hidden="true" />
-              <span>{society.totalUnits} Units</span>
-            </Badge>
-          </CardHeader>
-          <CardContent className="space-y-5">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-sm">
-                <span className="font-medium">Dec 2026 Maintenance Cycle</span>
-                <span className="money font-semibold text-primary">{collectionPct}%</span>
+          <CardContent className="space-y-6">
+            <div className="space-y-2.5">
+              <div className="flex items-baseline justify-between gap-2 text-sm">
+                <span className="font-medium text-foreground">
+                  Dec 2026 Maintenance Cycle
+                </span>
+                <span className="money text-base font-bold text-primary">
+                  {collectionPct}%
+                </span>
               </div>
               <Progress value={collectionPct} className="w-full" />
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                <span className="money">Collected: {formatINR(totalCollected)}</span>
-                <span className="money">Pending: {formatINR(totalDues)}</span>
+                <span className="money">Collected {formatINR(totalCollected)}</span>
+                <span className="money">Pending {formatINR(totalDues)}</span>
               </div>
             </div>
 
-            <div className="grid gap-3 pt-1 sm:grid-cols-3">
+            <div className="grid gap-6 border-t border-border pt-5 sm:grid-cols-3">
               {(["paid", "due_soon", "overdue"] as const).map((status) => {
                 const count = bills.filter((b) => b.status === status).length
                 const amount = bills
                   .filter((b) => b.status === status)
-                  .reduce((s, b) => s + (status === "paid" ? b.paidAmount : b.totalAmount - b.paidAmount), 0)
+                  .reduce(
+                    (s, b) =>
+                      s + (status === "paid" ? b.paidAmount : b.totalAmount - b.paidAmount),
+                    0
+                  )
                 return (
-                  <div
-                    key={status}
-                    className="flex flex-col gap-2 rounded-lg border border-border bg-background/70 p-3"
-                  >
+                  <div key={status} className="flex flex-col items-start gap-2">
                     <StatusBadge status={status} />
-                    <div className="money text-lg font-bold">{formatINR(amount)}</div>
+                    <div className="money text-xl font-bold tracking-tight text-foreground">
+                      {formatINR(amount)}
+                    </div>
                     <div className="text-xs text-muted-foreground">
-                      {count} sample bill{count === 1 ? "" : "s"}
+                      {count} bill{count === 1 ? "" : "s"}
                     </div>
                   </div>
                 )
@@ -227,26 +169,23 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-xl border-border bg-card shadow-xs">
-          <CardHeader>
+        <Card>
+          <CardHeader className="gap-1">
             <CardTitle className="text-base font-semibold">
               {t.dashboard.fundBalances}
             </CardTitle>
             <CardDescription>{society.financialYear} ledger snapshot</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-4">
             {funds.map((fund) => {
               const pct = totalFunds > 0 ? Math.round((fund.balance / totalFunds) * 100) : 0
               return (
                 <div key={fund.code} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="truncate font-medium">
-                      <span className="mr-1.5 font-mono text-xs text-muted-foreground">
-                        {fund.code}
-                      </span>
+                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className="truncate font-medium text-foreground">
                       {fund.name}
                     </span>
-                    <span className="money shrink-0 font-semibold">
+                    <span className="money shrink-0 font-semibold text-foreground">
                       {formatINR(fund.balance)}
                     </span>
                   </div>
@@ -263,22 +202,22 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      {/* Bottom Row: Recent Vouchers + Compliance Watch */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="rounded-xl border-border bg-card shadow-xs lg:col-span-2">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
+      {/* Ledger & compliance row */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader className="flex flex-row items-start justify-between gap-3">
+            <div className="space-y-1">
               <CardTitle className="text-base font-semibold">
                 {t.dashboard.recentVouchers}
               </CardTitle>
               <CardDescription>
-                Double-entry postings linked directly to member receipts and vendor payments
+                Double-entry postings tied to member receipts and vendor payments
               </CardDescription>
             </div>
             <Button
               variant="ghost"
               size="sm"
-              className="rounded-lg text-primary"
+              className="shrink-0 text-primary"
               nativeButton={false}
               render={<Link href="/accounts" />}
             >
@@ -286,15 +225,15 @@ export default function DashboardPage() {
               <ArrowRightIcon className="size-3.5" aria-hidden="true" />
             </Button>
           </CardHeader>
-          <CardContent className="px-0 pb-2">
+          <CardContent className="px-0 pb-1">
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="pl-6">Voucher</TableHead>
+                    <TableHead className="pl-5">Voucher</TableHead>
                     <TableHead>Narration</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="pr-6 text-right">Amount</TableHead>
+                    <TableHead className="pr-5 text-right">Amount</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -302,19 +241,21 @@ export default function DashboardPage() {
                     const total = v.lines.reduce((s, l) => s + l.debit, 0)
                     return (
                       <TableRow key={v.voucherId}>
-                        <TableCell className="pl-6">
-                          <div className="font-mono text-xs font-medium">{v.voucherNo}</div>
-                          <div className="text-[11px] text-muted-foreground">
+                        <TableCell className="whitespace-nowrap pl-5">
+                          <div className="font-mono text-xs font-medium text-foreground">
+                            {v.voucherNo}
+                          </div>
+                          <div className="text-xs text-muted-foreground">
                             {v.voucherType} · {formatDate(v.voucherDate)}
                           </div>
                         </TableCell>
-                        <TableCell className="max-w-xs truncate text-sm">
+                        <TableCell className="min-w-52 text-sm text-foreground">
                           {v.narration}
                         </TableCell>
                         <TableCell>
                           <StatusBadge status={v.status} />
                         </TableCell>
-                        <TableCell className="money pr-6 text-right font-semibold">
+                        <TableCell className="money whitespace-nowrap pr-5 text-right font-semibold">
                           {formatINR(total)}
                         </TableCell>
                       </TableRow>
@@ -326,44 +267,31 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-xl border-border bg-card shadow-xs">
-          <CardHeader>
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle className="text-base font-semibold">
-                {t.dashboard.upcomingGovernance}
-              </CardTitle>
-              <CalendarClockIcon className="size-4 text-primary" aria-hidden="true" />
-            </div>
-            <CardDescription className="flex items-start gap-1.5 text-xs">
-              <InfoIcon className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true" />
-              <span>{t.dashboard.complianceNote}</span>
-            </CardDescription>
+        <Card>
+          <CardHeader className="gap-1">
+            <CardTitle className="text-base font-semibold">
+              {t.dashboard.upcomingGovernance}
+            </CardTitle>
+            <CardDescription>{t.dashboard.complianceNote}</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="divide-y divide-border pt-0">
             {compliance.map((item) => (
-              <div
-                key={item.id}
-                className="space-y-1.5 rounded-lg border border-border bg-background/70 p-3"
-              >
+              <div key={item.id} className="space-y-1.5 py-3.5 first:pt-0 last:pb-0">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-sm font-medium leading-snug">{item.title}</span>
+                  <span className="text-sm font-medium leading-snug text-foreground">
+                    {item.title}
+                  </span>
                   <StatusBadge status={item.status} />
                 </div>
                 <div className="text-xs text-muted-foreground">{item.sourceRef}</div>
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>Owner: {item.ownerRole}</span>
+                  <span>{item.ownerRole}</span>
                   <span className="font-medium text-foreground">
                     Due {formatDate(item.dueDate)}
                   </span>
                 </div>
               </div>
             ))}
-            <div className="flex items-center gap-2 rounded-lg bg-primary-soft px-3 py-2 text-xs text-primary">
-              <ShieldCheckIcon className="size-4 shrink-0" aria-hidden="true" />
-              <span>
-                Tenant ID: <code className="font-mono font-semibold">{society.societyId}</code>
-              </span>
-            </div>
           </CardContent>
         </Card>
       </div>

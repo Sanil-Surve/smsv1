@@ -121,7 +121,7 @@ export default function ComplaintsPage() {
         </Button>
       </div>
 
-      <Card className="rounded-xl border-border bg-card shadow-xs">
+      <Card>
         <CardHeader className="gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle className="text-base font-semibold">
@@ -224,7 +224,7 @@ export default function ComplaintsPage() {
 
               <div className="flex flex-col gap-5 p-6">
                 <div className="space-y-1 text-sm">
-                  <div className="text-xs font-semibold text-muted-foreground uppercase">
+                  <div className="text-xs font-medium text-muted-foreground">
                     Description
                   </div>
                   <p className="leading-relaxed">{liveSelected.description}</p>

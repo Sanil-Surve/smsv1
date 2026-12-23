@@ -4,7 +4,6 @@ import * as React from "react"
 import {
   CarIcon,
   HomeIcon,
-  InfoIcon,
   KeyRoundIcon,
   SearchIcon,
   ShieldCheckIcon,
@@ -76,12 +75,11 @@ export default function MembersPage() {
       </div>
 
       {/* Domain Invariant Callout */}
-      <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary-soft px-4 py-3 text-sm text-primary">
-        <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <div className="flex items-start gap-2.5 border-l-2 border-primary pl-3 text-sm text-muted-foreground">
         <p className="leading-relaxed">{t.members.separationNote}</p>
       </div>
 
-      <Card className="rounded-xl border-border bg-card shadow-xs">
+      <Card>
         <CardHeader className="gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle className="text-base font-semibold">
@@ -237,11 +235,8 @@ export default function MembersPage() {
           {selectedUnit && (
             <>
               <SheetHeader className="border-b border-border pb-4">
-                <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="font-mono text-xs">
-                    {selectedUnit.unitId}
-                  </Badge>
-                  <Badge variant="secondary">{selectedUnit.wing}</Badge>
+                <div className="text-xs text-muted-foreground">
+                  {selectedUnit.wing} · {selectedUnit.unitId}
                 </div>
                 <SheetTitle className="text-xl font-bold">
                   Unit {selectedUnit.unitNo}
@@ -258,7 +253,7 @@ export default function MembersPage() {
                   <div className="flex items-center gap-2 text-sm font-semibold">
                     <KeyRoundIcon className="size-4 text-primary" aria-hidden="true" />
                     <span>Ownership Entity</span>
-                    <span className="ml-auto font-mono text-[11px] font-normal text-muted-foreground">
+                    <span className="ml-auto text-xs font-normal text-muted-foreground">
                       {selectedUnit.ownership.ownershipId}
                     </span>
                   </div>
@@ -290,7 +285,7 @@ export default function MembersPage() {
                   <div className="flex items-center gap-2 text-sm font-semibold">
                     <ShieldCheckIcon className="size-4 text-success" aria-hidden="true" />
                     <span>Co-operative Membership Entity</span>
-                    <span className="ml-auto font-mono text-[11px] font-normal text-muted-foreground">
+                    <span className="ml-auto text-xs font-normal text-muted-foreground">
                       {selectedUnit.membership.membershipId}
                     </span>
                   </div>
@@ -327,7 +322,7 @@ export default function MembersPage() {
                   <div className="flex items-center gap-2 text-sm font-semibold">
                     <HomeIcon className="size-4 text-warning" aria-hidden="true" />
                     <span>Physical Occupancy Entity</span>
-                    <span className="ml-auto font-mono text-[11px] font-normal text-muted-foreground">
+                    <span className="ml-auto text-xs font-normal text-muted-foreground">
                       {selectedUnit.occupancy.occupancyId}
                     </span>
                   </div>
