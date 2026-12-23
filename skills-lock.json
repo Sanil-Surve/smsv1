@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "next-dev-loop": {
+      "commit": "1a55998f9d3e6c97851a9760e89638aac1d6f4e9",
+      "computedHash": "7295a064e578716744de10dd24bff2b9a289354bb7c0fa525330201d44696b6c",
+      "skillPath": "skills/next-dev-loop/SKILL.md",
+      "source": "vercel/next.js",
+      "sourceType": "github"
+    },
+    "nextjs-shadcn": {
+      "commit": "95e967255e4c5a369e08041332bc08e0a7fd26c6",
+      "computedHash": "4b7a4799df8df158aceae085679587c171349f276dc8f355025bfda9b28160b3",
+      "skillPath": "plugins/nextjs-expert/skills/nextjs-shadcn/SKILL.md",
+      "source": "Fusengine/claude-plugins",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
