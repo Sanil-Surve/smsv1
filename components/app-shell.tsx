@@ -75,7 +75,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const societies = Object.values(datasets).map((d) => d.society)
 
   const mainNav = [
-    { href: "/", label: t.nav.overview, icon: LayoutDashboardIcon },
+    { href: "/dashboard", label: t.nav.overview, icon: LayoutDashboardIcon },
     { href: "/members", label: t.nav.members, icon: UsersIcon },
     { href: "/billing", label: t.nav.billing, icon: ReceiptIndianRupeeIcon },
     { href: "/accounts", label: t.nav.accounts, icon: BookOpenCheckIcon },
@@ -90,7 +90,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <SidebarProvider>
       <Sidebar collapsible="icon" className="border-r border-sidebar-border">
         <SidebarHeader className="gap-3 p-3">
-          <div className="flex items-center gap-2.5 px-1">
+          <Link
+            href="/"
+            aria-label="SMS home"
+            className="flex items-center gap-2.5 rounded-lg px-1 focus-visible:ring-2 focus-visible:ring-ring"
+          >
             <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <Building2Icon className="size-4" aria-hidden="true" />
             </div>
@@ -102,7 +106,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {t.appSubtitle}
               </span>
             </div>
-          </div>
+          </Link>
 
           <DropdownMenu>
             <DropdownMenuTrigger

@@ -1,273 +1,440 @@
-"use client"
-
 import Link from "next/link"
-import { ArrowRightIcon, ReceiptIndianRupeeIcon } from "lucide-react"
-
-import { AppShell } from "@/components/app-shell"
 import {
-  BillStatusChart,
-  CollectionTrendChart,
-  FundBalancesChart,
-} from "@/components/dashboard-charts"
-import { useDemo } from "@/components/demo-provider"
-import { StatusBadge } from "@/components/status-badge"
-import { copy } from "@/lib/i18n"
-import { formatDate, formatINR } from "@/lib/format"
-import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+  ArrowRightIcon,
+  BookOpenCheckIcon,
+  Building2Icon,
+  CalendarCheck2Icon,
+  ExternalLinkIcon,
+  LayoutDashboardIcon,
+  MessageSquareWarningIcon,
+  ReceiptIndianRupeeIcon,
+  UsersIcon,
+} from "lucide-react"
 
-export default function DashboardPage() {
-  const { activeData, locale } = useDemo()
-  const t = copy[locale]
-  const {
-    society,
-    bills,
-    collectionHistory,
-    vouchers,
-    funds,
-    complaints,
-    compliance,
-  } = activeData
+import { buttonVariants } from "@/components/ui/button"
+import { INITIAL_DEMO_DATA } from "@/lib/demo-data"
+import { formatINR, formatINRShort } from "@/lib/format"
+import { cn } from "@/lib/utils"
 
-  const totalBilled = bills.reduce((sum, b) => sum + b.totalAmount, 0)
-  const totalCollected = bills.reduce((sum, b) => sum + b.paidAmount, 0)
-  const totalDues = Math.max(0, totalBilled - totalCollected)
-  const overdueCount = bills.filter((b) => b.status === "overdue").length
-  const collectionPct = totalBilled > 0 ? Math.round((totalCollected / totalBilled) * 100) : 0
+const features = [
+  {
+    icon: LayoutDashboardIcon,
+    title: "Society overview",
+    description:
+      "See collections, fund balances, outstanding dues and upcoming deadlines at a glance.",
+  },
+  {
+    icon: UsersIcon,
+    title: "Units & members",
+    description:
+      "Keep property, ownership, membership and occupancy records organised.",
+  },
+  {
+    icon: ReceiptIndianRupeeIcon,
+    title: "Maintenance & billing",
+    description:
+      "Manage maintenance bills, track dues and record member payments.",
+  },
+  {
+    icon: BookOpenCheckIcon,
+    title: "Accounts & finance",
+    description:
+      "Review vouchers, track fund balances and explore double-entry accounting workflows.",
+  },
+  {
+    icon: CalendarCheck2Icon,
+    title: "Meetings & notices",
+    description:
+      "Organise committee meetings, resolutions, action items and announcements.",
+  },
+  {
+    icon: MessageSquareWarningIcon,
+    title: "Complaint management",
+    description:
+      "Assign, prioritise and track resident complaints through to resolution.",
+  },
+]
 
-  const openComplaints = complaints.filter((c) => c.status !== "resolved")
-  const breachedCount = openComplaints.filter((c) => c.slaState === "breached").length
-  const totalFunds = funds.reduce((sum, f) => sum + f.balance, 0)
-  const pendingVouchers = vouchers.filter((v) => v.status === "pending_approval").length
+function Brand() {
+  return (
+    <Link
+      href="/"
+      className="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:ring-2 focus-visible:ring-ring"
+      aria-label="SMS home"
+    >
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+        <Building2Icon className="size-5" aria-hidden="true" />
+      </span>
+      <span className="grid leading-tight">
+        <span className="text-xl font-bold tracking-tight">SMS</span>
+        <span className="hidden text-xs text-muted-foreground sm:block">
+          Society Management System
+        </span>
+      </span>
+    </Link>
+  )
+}
 
-  const kpis = [
-    {
-      label: t.dashboard.totalDues,
-      value: formatINR(totalDues),
-      hint: `${overdueCount} overdue`,
-    },
-    {
-      label: t.dashboard.collected,
-      value: formatINR(totalCollected),
-      hint: `${collectionPct}% of ${formatINR(totalBilled)}`,
-    },
-    {
-      label: t.dashboard.bankAndFunds,
-      value: formatINR(totalFunds),
-      hint: society.bankName,
-    },
-    {
-      label: t.dashboard.openComplaints,
-      value: String(openComplaints.length),
-      hint: breachedCount > 0 ? `${breachedCount} SLA breach` : "Within SLA",
-    },
-  ]
+function DashboardPreview() {
+  const { society, bills, complaints, collectionHistory } =
+    INITIAL_DEMO_DATA["soc-sahyadri"]
+  const billed = bills.reduce((total, bill) => total + bill.totalAmount, 0)
+  const collected = bills.reduce((total, bill) => total + bill.paidAmount, 0)
+  const outstanding = Math.max(0, billed - collected)
+  const openComplaints = complaints.filter(
+    (item) => item.status !== "resolved"
+  ).length
+  const history = [...collectionHistory, { month: "Dec", billed, collected }]
+  const chartMax =
+    Math.ceil(
+      Math.max(...history.flatMap((point) => [point.billed, point.collected])) /
+        10000
+    ) * 10000
 
   return (
-    <AppShell>
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0 space-y-0.5">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            {t.dashboard.title}
-          </h1>
-          <p className="truncate text-sm text-muted-foreground">
-            {society.name} · {society.city}
+    <div className="min-w-0 rounded-xl border bg-card shadow-xl shadow-primary/10">
+      <div className="flex items-center justify-between gap-3 border-b px-4 py-3 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+            <Building2Icon className="size-4" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <p className="truncate font-semibold">{society.shortName}</p>
+            <p className="text-xs leading-[18px] text-muted-foreground">
+              {society.city} · {society.totalUnits} units
+            </p>
+          </div>
+        </div>
+        <span className="shrink-0 text-xs text-muted-foreground">
+          Sample data
+        </span>
+      </div>
+
+      <div className="space-y-4 p-4 sm:p-6">
+        <div>
+          <p className="font-semibold">Dashboard</p>
+          <p className="text-xs leading-[18px] text-muted-foreground">
+            December 2026
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-4">
-          {pendingVouchers > 0 && (
-            <Link
-              href="/accounts"
-              className="text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {pendingVouchers} pending approval
-            </Link>
-          )}
-          <Button size="sm" nativeButton={false} render={<Link href="/billing" />}>
-            <ReceiptIndianRupeeIcon className="size-4" aria-hidden="true" />
-            <span>{t.billing.recordPayment}</span>
-          </Button>
-        </div>
-      </div>
 
-      {/* Unified KPI strip */}
-      <Card className="py-0">
-        <div className="grid divide-y divide-border sm:grid-cols-2 sm:divide-x sm:divide-y-0 xl:grid-cols-4">
-          {kpis.map((kpi) => (
-            <div key={kpi.label} className="flex flex-col gap-1.5 px-6 py-5">
-              <span className="text-xs font-medium text-muted-foreground">
-                {kpi.label}
-              </span>
-              <span className="money text-[28px] leading-9 font-bold tracking-tight text-foreground">
-                {kpi.value}
-              </span>
-              <span className="text-xs text-muted-foreground">{kpi.hint}</span>
-            </div>
-          ))}
-        </div>
-      </Card>
-
-      {/* Row 2: Monthly Billed vs Collected + Bill Status Donut */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader className="gap-1">
-            <CardTitle className="text-base font-semibold">
-              {t.dashboard.collectionProgress}
-            </CardTitle>
-            <CardDescription>Jul – Dec 2026 · {society.totalUnits} units</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <CollectionTrendChart
-              history={collectionHistory}
-              currentBilled={totalBilled}
-              currentCollected={totalCollected}
-              billedLabel={t.dashboard.billed}
-              collectedLabel={t.dashboard.collectedSeries}
-            />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="gap-1">
-            <CardTitle className="text-base font-semibold">
-              {t.dashboard.collectionStatus}
-            </CardTitle>
-            <CardDescription>
-              Dec 2026 · {bills.length} bill{bills.length === 1 ? "" : "s"}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <BillStatusChart
-              bills={bills}
-              collectionPct={collectionPct}
-              labels={{
-                paid: t.status.paid,
-                due_soon: t.status.due_soon,
-                overdue: t.status.overdue,
-                collectedWord: t.dashboard.collectedSeries.toLowerCase(),
-              }}
-            />
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Row 3: Fund Balances Horizontal Bar + Upcoming Due Dates */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader className="gap-1">
-            <CardTitle className="text-base font-semibold">
-              {t.dashboard.fundBalances}
-            </CardTitle>
-            <CardDescription>
-              {society.financialYear} · Total {formatINR(totalFunds)}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <FundBalancesChart funds={funds} />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base font-semibold">
-              {t.dashboard.upcomingGovernance}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="divide-y divide-border pt-0">
-            {compliance.map((item) => (
-              <div key={item.id} className="space-y-1.5 py-3.5 first:pt-0 last:pb-0">
-                <div className="flex items-start justify-between gap-2">
-                  <span className="text-sm leading-snug font-medium text-foreground">
-                    {item.title}
-                  </span>
-                  <StatusBadge status={item.status} />
-                </div>
-                <div className="text-xs text-muted-foreground">{item.sourceRef}</div>
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>{item.ownerRole}</span>
-                  <span className="font-medium text-foreground">
-                    Due {formatDate(item.dueDate)}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Row 4: Full-width Recent Vouchers */}
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-3">
-          <CardTitle className="text-base font-semibold">
-            {t.dashboard.recentVouchers}
-          </CardTitle>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="shrink-0 text-primary"
-            nativeButton={false}
-            render={<Link href="/accounts" />}
-          >
-            <span>{t.dashboard.viewAll}</span>
-            <ArrowRightIcon className="size-3.5" aria-hidden="true" />
-          </Button>
-        </CardHeader>
-        <CardContent className="px-0 pb-1">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="pl-5">Voucher</TableHead>
-                  <TableHead>Narration</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="pr-5 text-right">Amount</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {vouchers.slice(0, 4).map((v) => {
-                  const total = v.lines.reduce((s, l) => s + l.debit, 0)
-                  return (
-                    <TableRow key={v.voucherId}>
-                      <TableCell className="pl-5 whitespace-nowrap">
-                        <div className="font-mono text-xs font-medium text-foreground">
-                          {v.voucherNo}
-                        </div>
-                        <div className="text-xs text-muted-foreground">
-                          {v.voucherType} · {formatDate(v.voucherDate)}
-                        </div>
-                      </TableCell>
-                      <TableCell className="min-w-52 text-sm text-foreground">
-                        {v.narration}
-                      </TableCell>
-                      <TableCell>
-                        <StatusBadge status={v.status} />
-                      </TableCell>
-                      <TableCell className="money pr-5 text-right font-semibold whitespace-nowrap">
-                        {formatINR(total)}
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
+        <div className="grid grid-cols-2 overflow-hidden rounded-xl border">
+          <div className="min-w-0 border-r p-3 sm:p-4">
+            <p className="text-xs leading-[18px] text-muted-foreground">
+              Collected
+            </p>
+            <p className="money mt-1 text-lg leading-7 font-bold text-success sm:text-2xl sm:leading-8">
+              {formatINR(collected)}
+            </p>
           </div>
-        </CardContent>
-      </Card>
-    </AppShell>
+          <div className="min-w-0 p-3 sm:p-4">
+            <p className="text-xs leading-[18px] text-muted-foreground">
+              Outstanding dues
+            </p>
+            <p className="money mt-1 text-lg leading-7 font-bold sm:text-2xl sm:leading-8">
+              {formatINR(outstanding)}
+            </p>
+          </div>
+        </div>
+
+        <div className="rounded-xl border p-3 sm:p-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <p className="font-semibold">Billed vs collected</p>
+            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <span
+                  className="size-2.5 rounded-xs border border-primary/30 bg-primary-soft"
+                  aria-hidden="true"
+                />
+                Billed
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span
+                  className="size-2.5 rounded-xs bg-primary"
+                  aria-hidden="true"
+                />
+                Collected
+              </span>
+            </div>
+          </div>
+          <div className="mt-4 flex gap-2">
+            <div className="flex h-32 shrink-0 flex-col justify-between text-right text-xs text-muted-foreground sm:h-36">
+              <span>{formatINRShort(chartMax)}</span>
+              <span>{formatINRShort(chartMax / 2)}</span>
+              <span>₹0</span>
+            </div>
+            <div className="relative grid min-w-0 flex-1 grid-cols-6 gap-1.5 sm:gap-3">
+              <div
+                className="pointer-events-none absolute inset-x-0 top-0 h-32 border-y sm:h-36"
+                aria-hidden="true"
+              >
+                <div className="absolute inset-x-0 top-1/2 border-t border-dashed" />
+              </div>
+              {history.map((point) => (
+                <div key={point.month} className="relative min-w-0">
+                  <div
+                    className="flex h-32 items-end justify-center gap-1 sm:h-36"
+                    title={`${point.month}: billed ${formatINR(point.billed)}, collected ${formatINR(point.collected)}`}
+                  >
+                    <div
+                      className="w-2/5 max-w-4 rounded-t-sm border border-b-0 border-primary/30 bg-primary-soft"
+                      style={{ height: `${(point.billed / chartMax) * 100}%` }}
+                      aria-hidden="true"
+                    />
+                    <div
+                      className="w-2/5 max-w-4 rounded-t-sm bg-primary"
+                      style={{
+                        height: `${(point.collected / chartMax) * 100}%`,
+                      }}
+                      aria-hidden="true"
+                    />
+                    <span className="sr-only">
+                      Billed {formatINR(point.billed)}, collected{" "}
+                      {formatINR(point.collected)}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-center text-xs text-muted-foreground">
+                    {point.month}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 rounded-xl bg-background px-3 py-3 sm:px-4">
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <MessageSquareWarningIcon
+              className="size-4 text-warning"
+              aria-hidden="true"
+            />
+            Open complaints
+          </div>
+          <span className="money font-bold">{openComplaints}</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default function LandingPage() {
+  return (
+    <div
+      lang="en"
+      className="flex min-h-screen flex-col bg-background text-foreground"
+    >
+      <header className="border-b bg-card">
+        <div className="mx-auto flex min-h-[72px] w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
+          <Brand />
+          <nav
+            aria-label="Main navigation"
+            className="hidden items-center gap-6 lg:flex"
+          >
+            <a
+              href="#features"
+              className="rounded-sm text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Features
+            </a>
+            <a
+              href="#society-map"
+              className="rounded-sm text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              3D map
+            </a>
+            <Link
+              href="/dashboard"
+              className="rounded-sm text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Live demo
+            </Link>
+          </nav>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/dashboard"
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "h-11 px-3 font-semibold sm:h-10 sm:px-5"
+              )}
+            >
+              Sign in
+            </Link>
+            <Link
+              href="/dashboard"
+              className={cn(
+                buttonVariants(),
+                "h-11 px-3 font-semibold sm:h-10 sm:px-5"
+              )}
+            >
+              Sign up
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1">
+        <section className="border-b bg-card">
+          <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-4 py-8 sm:px-8 sm:py-16 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16 lg:py-20">
+            <div className="space-y-6">
+              <div className="space-y-4">
+                <p className="text-sm font-semibold text-primary">
+                  For co-operative housing societies
+                </p>
+                <h1 className="max-w-md text-[22px] leading-[30px] font-bold tracking-tight sm:text-2xl sm:leading-8">
+                  Run your housing society with clarity and confidence.
+                </h1>
+                <p className="max-w-md text-base leading-6 text-muted-foreground sm:text-sm sm:leading-[22px]">
+                  One digital workspace for managing members, maintenance bills,
+                  accounts, committee meetings and resident complaints. Built
+                  for the everyday needs of Indian housing societies.
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link
+                    href="/dashboard"
+                    className={cn(
+                      buttonVariants(),
+                      "h-12 gap-2 px-5 font-semibold"
+                    )}
+                  >
+                    Explore dashboard
+                    <ArrowRightIcon className="size-4" aria-hidden="true" />
+                  </Link>
+                  <a
+                    href="#society-map"
+                    className={cn(
+                      buttonVariants({ variant: "outline" }),
+                      "h-12 px-5 font-semibold"
+                    )}
+                  >
+                    Explore 3D map
+                  </a>
+                </div>
+                <p className="text-xs leading-[18px] text-muted-foreground">
+                  Try the interactive demo with sample data. No account
+                  required.
+                </p>
+              </div>
+            </div>
+
+            <div className="min-w-0 rounded-xl bg-linear-to-br from-primary-soft to-background p-3 sm:p-6 lg:p-8">
+              <DashboardPreview />
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="society-map"
+          aria-labelledby="society-map-heading"
+          className="border-b bg-background"
+        >
+          <div className="mx-auto w-full max-w-7xl scroll-mt-8 px-4 py-12 sm:px-8 sm:py-16">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-xl space-y-2">
+                <h2
+                  id="society-map-heading"
+                  className="text-lg leading-[26px] font-semibold tracking-tight sm:text-xl sm:leading-7"
+                >
+                  Explore your society in 3D
+                </h2>
+                <p className="text-base leading-6 text-muted-foreground sm:text-sm sm:leading-[22px]">
+                  Discover the Grove Park sample layout. Select a tower, floor,
+                  parking bay or shared space to explore its details.
+                </p>
+              </div>
+              <a
+                href="/maps/grove-park.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  buttonVariants({ variant: "outline" }),
+                  "h-11 gap-2 px-4 font-semibold"
+                )}
+              >
+                Open map in new tab
+                <ExternalLinkIcon className="size-4" aria-hidden="true" />
+              </a>
+            </div>
+            <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+              <iframe
+                src="/maps/grove-park.html"
+                title="Grove Park interactive 3D society map"
+                loading="lazy"
+                sandbox="allow-scripts"
+                width="100%"
+                height={720}
+                className="block h-[760px] w-full border-0 sm:h-[680px] lg:h-[720px]"
+                aria-describedby="society-map-caption"
+              />
+            </div>
+            <p
+              id="society-map-caption"
+              className="mt-3 text-xs leading-[18px] text-muted-foreground"
+            >
+              Illustrative map with sample flat and parking information, not
+              live society records.
+            </p>
+          </div>
+        </section>
+
+        <section
+          id="features"
+          aria-labelledby="features-heading"
+          className="mx-auto w-full max-w-7xl scroll-mt-8 px-4 py-12 sm:px-8 sm:py-16"
+        >
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div className="space-y-2">
+              <h2
+                id="features-heading"
+                className="text-lg leading-[26px] font-semibold tracking-tight sm:text-xl sm:leading-7"
+              >
+                Everything your committee needs
+              </h2>
+              <p className="text-base leading-6 text-muted-foreground sm:text-sm sm:leading-[22px]">
+                Explore the modules available in the SMS prototype.
+              </p>
+            </div>
+            <Link
+              href="/dashboard"
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-semibold text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Open demo <ArrowRightIcon className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {features.map(({ icon: Icon, title, description }) => (
+              <article
+                key={title}
+                className="flex gap-4 rounded-xl border bg-card p-4 sm:p-6"
+              >
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                  <Icon className="size-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0 space-y-2">
+                  <h3 className="font-semibold">{title}</h3>
+                  <p className="text-base leading-6 text-muted-foreground sm:text-sm sm:leading-[22px]">
+                    {description}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t bg-card">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 sm:px-8">
+          <span className="text-sm font-semibold">
+            SMS · Society Management System
+          </span>
+          <span className="text-xs text-muted-foreground">
+            Interactive product prototype
+          </span>
+        </div>
+      </footer>
+    </div>
   )
 }
